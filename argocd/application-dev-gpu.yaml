@@ -43,6 +43,20 @@ spec:
       kind: DataScienceCluster
       jsonPointers:
         - /status
+        # The RHOAI operator owns these spec fields; git declares only the
+        # components we manage. modelsAsService is a deprecated tombstone the
+        # operator's mutating webhook re-pins on every write (it cannot be
+        # removed), and any Argo CD patch touching it is rejected with
+        # "cannot re-enable once Removed" — blocking every full sync.
+        - /spec/components/kserve/modelsAsService
+        - /spec/components/kserve/nim
+        - /spec/components/kserve/wva
+        - /spec/components/modelregistry/registriesNamespace
+        - /spec/components/sparkoperator
+        - /spec/components/trainer
+        - /spec/components/trustyai/eval
+        - /spec/components/trustyai/mcpGuardrailsMode
+        - /spec/components/workbenches/workbenchNamespace
     # KServe controller mutates annotations on InferenceServices
     - group: serving.kserve.io
       kind: InferenceService
