@@ -1,24 +1,30 @@
-# pi0.5 — Physical Intelligence Robot Policy Model
+# π0.5 on vLLM-Omni
 
-pi0.5 is a 4B-parameter Vision-Language-Action (VLA) model from Physical Intelligence
-that achieves 5-10 Hz inference on a single L40S GPU.
+The `demo` and `dev-gpu` overlays select the LIBERO profile through this
+directory's Kustomization. It uses the shared `vllm-omni-runtime` and starts
+one replica on an NVIDIA L4 with a 1 GiB `/dev/shm` mount. KServe downloads
+the pinned Hugging Face checkpoint. The `huggingface-token` Secret must grant
+access to `google/paligemma-3b-pt-224` for tokenization.
 
-## Model Details
+| Profile | Artifact | Status |
+| --- | --- | --- |
+| [LIBERO](profiles/libero/) | `hf://lerobot/pi05_libero_base:5fcf06fc42b6717e22ab885fd381a096574b12c7` | GitOps baseline; passed an L4 WebSocket smoke test. |
+| [DROID](profiles/droid/pi05-droid-deploy.yaml) | `hf://lerobot/pi05_droid:72824c0a93f00ce5bb8bedb7feb58953ba1da364` | Draft config only. No InferenceService or overlay includes it. |
 
-- **HuggingFace repo**: [lerobot/pi05_base](https://huggingface.co/lerobot/pi05_base)
-- **License**: Gemma (see HuggingFace model card)
-- **Size**: ~16 GB
-- **GPU**: 1x NVIDIA L40S
+From inside the cluster, connect to
+`ws://pi05-libero-predictor.physical-ai-models.svc.cluster.local/v1/realtime/robot/openpi`.
+Send the camera keys `observation.images.image` and `observation.images.image2`
+and an 8-value state. The profile resizes 256×256 inputs to 224×224 and returns
+a 10×7 action chunk. The checkpoint lacks normalization statistics, so inputs
+and outputs stay in model space. This endpoint is not in the playground's
+static policy list.
 
-## Serving Runtime
+The DROID draft follows the pinned artifact's three camera fields, 32-value
+state and 15×32 action chunk. The artifact declares quantile normalization
+but does not ship the processor state file with statistics. Validate the
+input and action normalization, camera mapping, and action semantics before
+enabling the profile. Do not reuse LIBERO's metadata preparation script or
+assume compatibility with the legacy OpenPI DROID client.
 
-pi0.5 uses the **native OpenPI server** from Physical Intelligence's
-[openpi](https://github.com/Physical-Intelligence/openpi) repository, NOT vLLM-Omni.
-vLLM-Omni does not support pi0.5 (see vllm-project/vllm-omni#4136).
-
-The `openpi-runtime` ServingRuntime runs the OpenPI policy server with the `pi05_droid`
-configuration.
-
-The [model download job](model-download-job.yaml) downloads the weights from Hugging Face
-and adds the DROID normalization statistics from GCS at `assets/droid/norm_stats.json`
-in the model cache. The runtime reads the checkpoint and its assets from `/mnt/models`.
+[OpenPI](../pi05-openpi/) and [LeRobot](../pi05-lerobot/) remain available as
+standalone deployments for comparison.

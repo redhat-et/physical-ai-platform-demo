@@ -172,15 +172,16 @@ CI runs `make validate` on every PR that touches `platform/`.
 
 ### Scaling Models
 
-Models use KEDA scale-to-zero. To bring a model up from zero:
+Some shared endpoints use KEDA scale-to-zero. To bring DreamZero up from zero:
 
 ```bash
-./hack/scale-up-model.sh pi05          # scale up Pi0.5
 ./hack/scale-up-model.sh dreamzero     # scale up DreamZero
 ```
 
 The script triggers the KEDA interceptor proxy and monitors the pod
-until it is ready. Models scale back to zero after 1 hour of inactivity.
+until it is ready. Those endpoints scale back to zero after 1 hour of inactivity.
+The [π0.5 LIBERO baseline](platform/base/models/pi05/) keeps one L4 replica;
+OpenPI and LeRobot π0.5 are on-demand alternatives.
 
 ### Updating the Platform Agent's System Prompt
 

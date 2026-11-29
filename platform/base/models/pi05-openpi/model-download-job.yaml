@@ -11,6 +11,9 @@ spec:
       containers:
       - name: downloader
         image: python:3.11-slim
+        env:
+        - name: HOME
+          value: /tmp
         command:
         - /bin/bash
         - -c
@@ -26,6 +29,7 @@ spec:
           print("Starting model download to /mnt/models...")
           snapshot_download(
               repo_id='lerobot/pi05_base',
+              revision='22c30e5b34f9e7ab738b1b34fc2fc5ecfe2d28f0',
               local_dir='/mnt/models',
           )
           print("Model download completed successfully!")
