@@ -10,10 +10,10 @@ GitOps-managed `pi05-checkpoint` deployment with the same name, start one
 L40S replica from the repository root:
 
 ```bash
-oc create -k platform/base/models/pi05-lerobot
+oc create -k platform/base/pi05/lerobot
 ```
 
 From inside the cluster, connect to the `pi05-checkpoint-predictor` Service
 at the root WebSocket path (`/`). Release the GPU with
-`oc delete -k platform/base/models/pi05-lerobot` when finished. New pods
+`oc delete -k platform/base/pi05/lerobot` when finished. New pods
 download the checkpoint again.

@@ -52,5 +52,5 @@ input and action normalization, camera mapping, and action semantics before
 enabling the profile. Do not assume compatibility with the legacy OpenPI
 DROID client.
 
-[OpenPI](../pi05-openpi/) and [LeRobot](../pi05-lerobot/) remain available as
+[OpenPI](openpi/) and [LeRobot](lerobot/) remain available as
 standalone deployments for comparison.

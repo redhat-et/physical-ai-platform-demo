@@ -180,7 +180,7 @@ Some shared endpoints use KEDA scale-to-zero. To bring DreamZero up from zero:
 
 The script triggers the KEDA interceptor proxy and monitors the pod
 until it is ready. Those endpoints scale back to zero after 1 hour of inactivity.
-The [π0.5 LIBERO baseline](platform/base/models/pi05/) keeps one L4 replica;
+The [π0.5 LIBERO baseline](platform/base/pi05/) keeps one L4 replica;
 OpenPI and LeRobot π0.5 are on-demand alternatives.
 
 ### Updating the Platform Agent's System Prompt
