@@ -1,0 +1,63 @@
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: vllm-omni-pi05-template
+  namespace: physical-ai-models
+  labels:
+    opendatahub.io/dashboard: "true"
+  annotations:
+    openshift.io/display-name: vLLM-Omni π0.5
+objects:
+  - apiVersion: serving.kserve.io/v1alpha1
+    kind: ServingRuntime
+    metadata:
+      name: vllm-omni-pi05
+      labels:
+        opendatahub.io/dashboard: "true"
+      annotations:
+        openshift.io/display-name: vLLM-Omni π0.5
+        opendatahub.io/recommended-accelerators: '["nvidia.com/gpu"]'
+    spec:
+      annotations:
+        opendatahub.io/kserve-runtime: vllm
+      containers:
+      - name: kserve-container
+        # Kustomize copies the image, entrypoint, and args from the shared runtime.
+        image: placeholder
+        command: []
+        args: []
+        ports:
+        - containerPort: 8080
+          protocol: TCP
+        env:
+        - name: HOME
+          value: /tmp/vllm-home
+        - name: HF_HOME
+          value: /tmp/hf_home
+        - name: TORCHINDUCTOR_CACHE_DIR
+          value: /tmp/torch_cache
+        - name: PI05_PROFILE
+          value: libero
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: huggingface-token
+              key: HF_TOKEN
+        volumeMounts:
+        - name: pi05-profiles
+          mountPath: /etc/pi05-profiles
+          readOnly: true
+        - name: dshm
+          mountPath: /dev/shm
+      volumes:
+      - name: pi05-profiles
+        configMap:
+          name: pi05-omni-profiles
+      - name: dshm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 1Gi
+      supportedModelFormats:
+      - name: pytorch
+        version: "2"
+        autoSelect: false
