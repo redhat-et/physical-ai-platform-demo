@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+configMapGenerator:
+- name: pi05-omni-profiles
+  namespace: physical-ai-models
+  files:
+  - libero.json
+  - droid.json
+  - prepare_pi05.py
+  options:
+    disableNameSuffixHash: true

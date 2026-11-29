@@ -27,9 +27,17 @@ spec:
       unset HF_HUB_OFFLINE
 
       model_dir=/mnt/models
-      if [ -n "${OMNI_PREPARE_CHECKPOINT:-}" ]; then
+      if [ -n "${PI05_PROFILE:-}" ]; then
+        for arg in "$@"; do
+          case "$arg" in
+            --deploy-config|--deploy-config=*)
+              echo 'PI05_PROFILE generates its own deploy config; remove --deploy-config.' >&2
+              exit 2 ;;
+          esac
+        done
         staged_dir=$(mktemp -d /tmp/omni-model.XXXXXX)
-        python3 "$OMNI_PREPARE_CHECKPOINT" "$model_dir" "$staged_dir"
+        python3 /etc/pi05-profiles/prepare_pi05.py "$model_dir" "$staged_dir"
+        set -- "--deploy-config=$staged_dir/omni-deploy.yaml" "$@"
         model_dir=$staged_dir
       fi
 
@@ -44,6 +52,15 @@ spec:
       value: /tmp/hf_home
     - name: TORCHINDUCTOR_CACHE_DIR
       value: /tmp/torch_cache
+    volumeMounts:
+    - name: pi05-profiles
+      mountPath: /etc/pi05-profiles
+      readOnly: true
+  volumes:
+  - name: pi05-profiles
+    configMap:
+      name: pi05-omni-profiles
+      optional: true
   supportedModelFormats:
   - name: pytorch
     version: "2"

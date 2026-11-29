@@ -23,9 +23,6 @@ spec:
       operator: Exists
       effect: NoSchedule
     volumes:
-    - name: profile
-      configMap:
-        name: pi05-libero-omni-config
     - name: dshm
       emptyDir:
         medium: Memory
@@ -36,21 +33,17 @@ spec:
       runtime: vllm-omni-runtime
       storageUri: hf://lerobot/pi05_libero_base:5fcf06fc42b6717e22ab885fd381a096574b12c7
       args:
-      - --deploy-config=/etc/pi05-libero/pi05-libero-deploy.yaml
       - --enforce-eager
       - --disable-log-stats
       env:
-      - name: OMNI_PREPARE_CHECKPOINT
-        value: /etc/pi05-libero/prepare_pi05_libero.py
+      - name: PI05_PROFILE
+        value: libero
       - name: HF_TOKEN
         valueFrom:
           secretKeyRef:
             name: huggingface-token
             key: HF_TOKEN
       volumeMounts:
-      - name: profile
-        mountPath: /etc/pi05-libero
-        readOnly: true
       - name: dshm
         mountPath: /dev/shm
       resources:
