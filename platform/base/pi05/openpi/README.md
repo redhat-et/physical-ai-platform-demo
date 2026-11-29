@@ -8,7 +8,7 @@ From the repository root, stage the pinned `lerobot/pi05_base` weights and
 DROID normalization stats, then start one replica:
 
 ```bash
-model=platform/base/models/pi05-openpi
+model=platform/base/pi05/openpi
 oc apply -f "$model/pvc.yaml" -f "$model/triton-cache-pvc.yaml"
 oc apply -f "$model/model-download-job.yaml"
 oc wait -n physical-ai-models --for=condition=Complete job/download-pi05-model --timeout=20m

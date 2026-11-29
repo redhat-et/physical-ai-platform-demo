@@ -3,13 +3,12 @@ kind: Kustomization
 
 resources:
   - ../../base
-  - ../../base/model-serving/vllm-omni/
   - ../../base/model-serving/openpi/
   - ../../base/model-serving/lerobot/
   - ../../base/simulator/
   - ../../base/models/dreamzero/
   - ../../base/models/cosmos3-nano/
-  - ../../base/models/pi05/
+  - ../../base/pi05/
 
 patches:
   - path: playground-ros2-config.yaml

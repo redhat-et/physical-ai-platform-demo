@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../model-serving/vllm-omni/
+  - pi05-runtime-template.yaml
+  - profiles/
+  - profiles/libero/
+
+replacements:
+  - source:
+      kind: ServingRuntime
+      name: vllm-omni-runtime
+      fieldPath: spec.containers.0.image
+    targets:
+      - select:
+          kind: Template
+          name: vllm-omni-pi05-template
+        fieldPaths:
+          - objects.0.spec.containers.0.image
+  - source:
+      kind: ServingRuntime
+      name: vllm-omni-runtime
+      fieldPath: spec.containers.0.command
+    targets:
+      - select:
+          kind: Template
+          name: vllm-omni-pi05-template
+        fieldPaths:
+          - objects.0.spec.containers.0.command
+  - source:
+      kind: ServingRuntime
+      name: vllm-omni-runtime
+      fieldPath: spec.containers.0.args
+    targets:
+      - select:
+          kind: Template
+          name: vllm-omni-pi05-template
+        fieldPaths:
+          - objects.0.spec.containers.0.args
