@@ -10,8 +10,6 @@ resources:
   - ../../base/models/dreamzero/
   - ../../base/models/cosmos3-nano/
   - ../../base/models/pi05/
-  - ../../base/models/pi05_checkpoint/
-  - ../../base/models/pi05-libero/
 
 patches:
   - path: playground-ros2-config.yaml

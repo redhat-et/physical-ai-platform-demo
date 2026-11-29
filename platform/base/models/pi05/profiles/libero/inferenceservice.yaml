@@ -1,4 +1,4 @@
-# Apply explicitly for a LIBERO session; the default overlays do not deploy it.
+# The GPU overlays select LIBERO as the baseline π0.5 profile.
 apiVersion: serving.kserve.io/v1beta1
 kind: InferenceService
 metadata:
@@ -14,6 +14,8 @@ spec:
   predictor:
     minReplicas: 1
     maxReplicas: 1
+    deploymentStrategy:
+      type: Recreate
     nodeSelector:
       nvidia.com/gpu.product: NVIDIA-L4
     tolerations:

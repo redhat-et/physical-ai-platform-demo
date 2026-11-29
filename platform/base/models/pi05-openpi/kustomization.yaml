@@ -6,4 +6,3 @@ resources:
   - triton-cache-pvc.yaml
   - model-download-job.yaml
   - inferenceservice.yaml
-  - httpscaledobject.yaml

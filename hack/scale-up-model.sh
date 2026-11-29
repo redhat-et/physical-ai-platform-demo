@@ -13,7 +13,6 @@ usage() {
   echo "HTTP interceptor proxy, then wait until the predictor pod is ready."
   echo ""
   echo "Examples:"
-  echo "  $0 pi05"
   echo "  $0 dreamzero"
   echo "  $0 cosmos3-nano"
   echo ""

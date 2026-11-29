@@ -5,6 +5,7 @@ metadata:
   namespace: physical-ai-models
 
   labels:
+    networking.kserve.io/visibility: cluster-local
     opendatahub.io/dashboard: "true"
     opendatahub.io/genai-asset: "true"
 
@@ -16,18 +17,22 @@ metadata:
 
 spec:
   predictor:
-    minReplicas: 0
+    minReplicas: 1
+    maxReplicas: 1
 
     deploymentStrategy:
       type: Recreate
 
     nodeSelector:
       nvidia.com/gpu.product: NVIDIA-L40S
+    tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
 
     volumes:
     - name: triton-cache
-      persistentVolumeClaim:
-        claimName: pi05-checkpoint-triton-cache
+      emptyDir: {}
 
     model:
       modelFormat:
@@ -35,7 +40,7 @@ spec:
 
       runtime: lerobot-pi05-runtime
 
-      storageUri: pvc://pi05-checkpoint-model-cache
+      storageUri: hf://execbat/pi05-robot-finetuned:9e7ee196acf236ecb60625dc60081c8d62519918
 
       resources:
         requests:

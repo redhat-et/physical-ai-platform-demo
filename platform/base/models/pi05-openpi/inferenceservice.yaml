@@ -4,6 +4,7 @@ metadata:
   name: pi05
   namespace: physical-ai-models
   labels:
+    networking.kserve.io/visibility: cluster-local
     opendatahub.io/dashboard: "true"
     opendatahub.io/genai-asset: "true"
   annotations:
@@ -13,7 +14,8 @@ metadata:
     physical-ai.io/output-kind: unsupported
 spec:
   predictor:
-    minReplicas: 0
+    minReplicas: 1
+    maxReplicas: 1
     deploymentStrategy:
       type: Recreate
     nodeSelector:

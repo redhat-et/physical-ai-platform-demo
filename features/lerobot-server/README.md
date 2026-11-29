@@ -125,10 +125,11 @@ make deploy
 
 ## Runtime
 
-The Kubernetes runtime for this server is configured under:
+The shared Kubernetes runtime lives under `platform/base/model-serving/lerobot/`.
+The on-demand model deployment lives under:
 
 ```text
-platform/base/models/pi05_checkpoint/
+platform/base/models/pi05-lerobot/
 ```
 
 That model definition mounts the downloaded LeRobot checkpoint into:
