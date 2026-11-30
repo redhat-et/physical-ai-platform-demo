@@ -20,6 +20,8 @@ objects:
     spec:
       annotations:
         opendatahub.io/kserve-runtime: vllm
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8080"
       containers:
       - name: kserve-container
         # Kustomize copies the image, entrypoint, and args from the shared runtime.
