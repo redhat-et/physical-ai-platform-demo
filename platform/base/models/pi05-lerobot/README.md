@@ -5,14 +5,15 @@ This comparison endpoint uses the shared `lerobot-pi05-runtime` and the
 Face revision, including the saved preprocessing and postprocessing state,
 at `/mnt/models`. Triton and TorchInductor caches live in the pod.
 
-The GitOps overlays do not install `lerobot-pi05-runtime` or the
-`pi05-checkpoint` InferenceService. If Argo CD still manages either resource
-from an older revision, sync with pruning before applying it by hand.
+The `dev-gpu` and `demo` overlays install `lerobot-pi05-runtime` but leave the
+`pi05-checkpoint` InferenceService on demand. If the runtime is absent, install
+it with `oc apply -k platform/base/model-serving/lerobot`. If Argo CD still
+manages an older `pi05-checkpoint` InferenceService, retire that deployment
+before applying the model by hand.
 
-From the repository root, install the runtime and start one L40S replica:
+From the repository root, start one L40S replica:
 
 ```bash
-oc apply -k platform/base/model-serving/lerobot
 oc apply -k platform/base/models/pi05-lerobot
 ```
 

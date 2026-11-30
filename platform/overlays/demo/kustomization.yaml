@@ -6,6 +6,8 @@ resources:
   - ../../base/simulator/
   - ../../base/models/cosmos3-nano/
   - ../../base/models/qwen25-gpu/
+  - ../../base/model-serving/lerobot/
+  - ../../base/model-serving/openpi/
   - ../../base/model-serving/vllm-cuda/
   - ../../base/model-serving/vllm-omni/
 
