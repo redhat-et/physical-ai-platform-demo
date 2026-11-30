@@ -1,16 +1,17 @@
 # π0.5 on OpenPI (on demand)
 
-The GitOps overlays do not install `openpi-runtime` or the `pi05`
-InferenceService. If Argo CD still manages either resource from an older
-revision, sync with pruning before applying it by hand.
+The `dev-gpu` and `demo` overlays install `openpi-runtime` but leave the `pi05`
+InferenceService and its checkpoint resources on demand. If the runtime is
+absent, install it with `oc apply -k platform/base/model-serving/openpi`.
+If Argo CD still manages an older `pi05` InferenceService, retire that
+deployment before applying the model by hand.
 
-From the repository root, install the runtime and stage the pinned
+From the repository root, stage the pinned
 `lerobot/pi05_base` weights and DROID normalization stats. Wait for the Job
 to finish before starting the predictor with the `pi05_droid` policy:
 
 ```bash
 model=platform/base/models/pi05-openpi
-oc apply -k platform/base/model-serving/openpi
 oc apply -f "$model/pvc.yaml" &&
   oc apply -f "$model/model-download-job.yaml" &&
   oc wait -n physical-ai-models --for=condition=Complete job/download-pi05-model --timeout=20m &&
