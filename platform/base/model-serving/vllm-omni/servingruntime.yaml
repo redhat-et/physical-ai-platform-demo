@@ -8,6 +8,8 @@ metadata:
 spec:
   annotations:
     opendatahub.io/kserve-runtime: vllm
+    prometheus.io/path: /metrics
+    prometheus.io/port: "8080"
     prometheus.kserve.io/path: /metrics
     prometheus.kserve.io/port: "8080"
   containers:
