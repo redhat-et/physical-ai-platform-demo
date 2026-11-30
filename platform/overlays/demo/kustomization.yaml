@@ -4,9 +4,10 @@ kind: Kustomization
 resources:
   - ../../base
   - ../../base/simulator/
-  - ../../base/models/dreamzero/
   - ../../base/models/cosmos3-nano/
-  - ../../base/models/pi05/
+  - ../../base/models/qwen25-gpu/
+  - ../../base/model-serving/vllm-cuda/
+  - ../../base/model-serving/vllm-omni/
 
 patches:
   - path: playground-ros2-config.yaml

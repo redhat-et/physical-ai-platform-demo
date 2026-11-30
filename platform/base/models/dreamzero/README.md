@@ -12,11 +12,24 @@ DreamZero is a vision-language-action model for robotics tasks from GEAR-Dreams.
 
 ## Deployment
 
-This model is deployed via KServe InferenceService with:
+DreamZero is on-demand only. After any old GitOps deployment has been pruned,
+install the shared runtime if needed, apply the model, and wait for readiness:
+
+```bash
+oc apply -k platform/base/model-serving/vllm-omni
+oc apply -k platform/base/models/dreamzero
+oc wait -n physical-ai-models --for=condition=Ready isvc/dreamzero --timeout=30m
+```
+
+Verify KServe stages the pinned checkpoint and run the WebSocket test below
+before using it from a robot. Release both GPUs with
+`oc delete -k platform/base/models/dreamzero`.
+
+The InferenceService uses:
 - **Runtime:** vllm-omni-runtime
 - **GPU:** 2 GPUs in the demo deployment
 - **Memory:** 32-64 GiB
-- **Storage:** 100GB PVC for model caching
+- **Storage:** KServe stages the pinned checkpoint in each new pod
 
 ## Testing
 
@@ -62,9 +75,7 @@ Once deployed, the model is available at:
 
 - **GPU Memory:** ~43 GiB
 - **System Memory:** 32-64 GiB
-- **Storage:** 50GB (39GB model + overhead)
-- **Load Time:** ~11 seconds (with cached model)
-- **First Download:** ~10-15 minutes
+- **Checkpoint size:** about 39 GB; allow extra space for staging overhead
 
 ## Multi-GPU Configuration
 

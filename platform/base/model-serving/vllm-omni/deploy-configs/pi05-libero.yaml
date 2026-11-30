@@ -1,0 +1,25 @@
+pipeline: pi05
+async_chunk: false
+distributed_executor_backend: mp
+dtype: float32
+stages:
+  - stage_id: 0
+    devices: "0"
+    max_num_seqs: 1
+    enforce_eager: true
+    model_class_name: Pi05Pipeline
+    model_config:
+      max_cameras: 3
+      image_feature_keys:
+        - observation.images.image
+        - observation.images.image2
+      policy_server_config:
+        image_resolution: [224, 224]
+        n_external_cameras: 1
+        needs_wrist_camera: true
+        needs_stereo_camera: false
+        needs_session_id: false
+        action_horizon: 10
+        action_dim: 7
+        max_action_dim: 32
+        max_cameras: 3

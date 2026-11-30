@@ -3,3 +3,48 @@ kind: Kustomization
 
 resources:
   - servingruntime.yaml
+  - dashboard-runtime-template.yaml
+  - pi05-runtime-template.yaml
+  - deploy-configs/
+
+replacements:
+  - source:
+      kind: ServingRuntime
+      name: vllm-omni-runtime
+      fieldPath: spec
+    targets:
+      - select:
+          kind: Template
+          name: vllm-omni-runtime-template
+        fieldPaths:
+          - objects.0.spec
+  - source:
+      kind: ServingRuntime
+      name: vllm-omni-runtime
+      fieldPath: spec.containers.0.image
+    targets:
+      - select:
+          kind: Template
+          name: vllm-omni-pi05-template
+        fieldPaths:
+          - objects.0.spec.containers.0.image
+  - source:
+      kind: ServingRuntime
+      name: vllm-omni-runtime
+      fieldPath: spec.containers.0.command
+    targets:
+      - select:
+          kind: Template
+          name: vllm-omni-pi05-template
+        fieldPaths:
+          - objects.0.spec.containers.0.command
+  - source:
+      kind: ServingRuntime
+      name: vllm-omni-runtime
+      fieldPath: spec.containers.0.args
+    targets:
+      - select:
+          kind: Template
+          name: vllm-omni-pi05-template
+        fieldPaths:
+          - objects.0.spec.containers.0.args
