@@ -3,6 +3,8 @@ kind: Kustomization
 
 resources:
   - ../../base
+  - ../../base/model-serving/vllm-cpu/
+  - ../../base/models/qwen25-cpu/
 
 patches:
   - path: playground-mock-policy.yaml

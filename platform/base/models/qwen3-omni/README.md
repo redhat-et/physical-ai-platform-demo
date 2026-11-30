@@ -5,19 +5,14 @@ This example uses `Qwen/Qwen3-Omni-30B-A3B-Instruct`.
 
 ## Deployment
 
-The GPU overlays install the shared `vllm-omni-runtime` but do not start this
-model. After pruning any previous GitOps deployment with this name, start one
-replica from the repository root:
+The `qwen3-omni-validation` overlay extends `dev-gpu` with a MaaS registration
+and KEDA HTTP scaler. Use it on a test cluster before promoting the model to
+the default GPU overlays. Retire any manual deployment with the same name
+before testing. KServe stages a pinned checkpoint in each new L40S pod.
 
-```bash
-oc create -k platform/base/models/qwen3-omni
-```
-
-The manifest requests one NVIDIA L40S (48 GB) and mounts
-`qwen3-omni-deploy-config` for FP8 and a 32K context. KServe stages the pinned
-Hugging Face checkpoint in each new pod. There is no MaaS registration or
-request-driven autoscaler. Release the GPU when done with
-`oc delete -k platform/base/models/qwen3-omni`.
+Send a real MaaS request from zero predictor replicas and verify it returns
+within the client timeout and the predictor returns to zero after the idle
+window. Repeat on an uncached node. The direct checks below require a warm pod.
 
 ## Testing
 

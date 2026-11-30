@@ -3,6 +3,8 @@ kind: Kustomization
 
 resources:
   - inferenceservice.yaml
+  - httpscaledobject.yaml
+  - maas.yaml
 
 configMapGenerator:
 - name: qwen3-omni-deploy-config

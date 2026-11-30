@@ -6,5 +6,11 @@ resources:
   - tenant.yaml
   - postgresql.yaml
   - maas-proxy.yaml
-  - maas-proxy-allowlist.yaml
   - envoy-proxy-tls.yaml
+
+configMapGenerator:
+  # The nginx subPath mount needs a new Pod when the allowlist changes.
+  - name: maas-proxy-allowlist
+    namespace: physical-ai-models
+    files:
+      - model-allowlist.conf

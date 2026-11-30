@@ -20,6 +20,10 @@ Deployed via KServe InferenceService with:
 - **Runtime:** `vllm-cuda-runtime` from RHOAI's `vllm-cuda-runtime-template`
 - **minReplicas:** 0 — scales from zero via the `qwen25-gpu-http-scaler` HTTPScaledObject
 
+Both GPU overlays publish it through MaaS. MaaS routes through the KEDA
+interceptor; direct predictor requests do not wake it. KServe downloads the
+pinned Hugging Face checkpoint when the predictor starts.
+
 ## Testing
 
 ```bash

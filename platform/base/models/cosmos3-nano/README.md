@@ -6,7 +6,8 @@ This directory contains the configuration to deploy NVIDIA's Cosmos3-Nano multim
 
 ### 1. HuggingFace Token with Gated Model Access
 
-You need a HuggingFace token with access to two gated repositories:
+You need a Hugging Face token for the gated guardrail repository. KServe
+downloads the pinned Cosmos3-Nano checkpoint when the predictor starts:
 
 1. **Cosmos3-Nano model**: https://huggingface.co/nvidia/Cosmos3-Nano
 2. **Cosmos3 Guardrails** (required by NVIDIA license): https://huggingface.co/nvidia/Cosmos-1.0-Guardrail

@@ -12,17 +12,10 @@ environments/experiments where GPU capacity isn't available or needed.
 
 ## Deployment
 
-The `dev-gpu` overlay installs the shared runtime but does not start this
-model. After pruning any previous GitOps deployment with this name, start
-one CPU replica from the repository root:
-
-```bash
-oc create -k platform/base/models/qwen25-cpu
-```
-
-KServe stages the pinned Hugging Face checkpoint in each new pod. There is
-no MaaS registration or request-driven autoscaler. Remove the endpoint when
-done with `oc delete -k platform/base/models/qwen25-cpu`.
+The `dev` overlay installs the runtime, model, KEDA HTTP scaler, and MaaS
+registration. KServe stages the pinned Hugging Face checkpoint in each new
+pod. Test through MaaS to wake the model; direct predictor requests bypass
+KEDA and work only while the model is running.
 
 ## Testing
 
