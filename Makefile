@@ -1,4 +1,4 @@
-OVERLAYS := dev dev-gpu demo
+OVERLAYS := dev dev-gpu demo qwen3-omni-validation
 KUSTOMIZE_BUILD := $(if $(shell command -v kustomize 2>/dev/null),kustomize build,oc kustomize)
 
 .PHONY: validate lint kustomize-build kubeconform

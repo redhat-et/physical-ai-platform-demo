@@ -5,7 +5,7 @@ metadata:
   namespace: physical-ai-models
 spec:
   provider: openai
-  endpoint: qwen25-gpu-predictor.physical-ai-models.svc.cluster.local
+  endpoint: maas-proxy.physical-ai-models.svc.cluster.local
   targetModel: qwen25-gpu
   credentialRef:
     name: qwen25-gpu-credentials

@@ -46,7 +46,7 @@ spec:
       modelFormat:
         name: pytorch
       runtime: vllm-omni-runtime
-      storageUri: pvc://cosmos3-model-cache
+      storageUri: hf://nvidia/Cosmos3-Nano:45666784803b3a7ad577e0def405f9afcc3bddb2
       volumeMounts:
       - name: dshm
         mountPath: /dev/shm

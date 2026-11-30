@@ -14,8 +14,7 @@ metadata:
     physical-ai.io/output-kind: chat
 spec:
   predictor:
-    minReplicas: 1
-    maxReplicas: 1
+    minReplicas: 0
     model:
       modelFormat:
         name: vLLM

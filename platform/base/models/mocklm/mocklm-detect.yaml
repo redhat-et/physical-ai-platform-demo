@@ -12,7 +12,7 @@ metadata:
     physical-ai.io/output-kind: chat
 spec:
   predictor:
-    minReplicas: 0
+    minReplicas: 1
     model:
       modelFormat:
         name: mocklm
