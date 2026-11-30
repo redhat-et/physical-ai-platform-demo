@@ -4,7 +4,7 @@
 
 This repo deploys a **Physical AI Platform** on OpenShift, extending Red Hat OpenShift AI (RHOAI) to serve Physical AI models (world models, robot policies, video understanding) through the same governed infrastructure used for language models.
 
-The platform provides a **model catalog** via MaaS (Models as a Service) where users order a model endpoint and KServe handles scale-to-zero / scale-from-zero on demand. Models are served primarily through vLLM-Omni (for Physical AI model types like diffusion transformers) or partner runtimes when simpler.
+KServe stages checkpoints and runs predictors. MaaS (Models as a Service) governs access to shared models; KEDA wakes eligible predictors on request. Robot policies run on demand outside MaaS.
 
 **Current focus**: expanding the model catalog for fast experimentation.
 **Target use cases**: video analytics and robotics.
@@ -21,14 +21,16 @@ platform/
     mcp-gateway/            # Dedicated Gateway API gateway for MCP servers
     openshift-mcp/          # openshift-mcp-server (MCPServer CRD + RBAC + config)
     pai-mcp/                # pai-mcp-server (platform skills, K8s proxy)
-    models/                 # Model catalog — each model is a subdirectory
+    model-serving/          # Shared serving runtimes, dashboard templates, and deploy presets
+    models/                 # Model deployment bundles — one per subdirectory
       mocklm/               # Mock OpenAI-compatible server (no GPU, always on)
       cosmos3-nano/         # NVIDIA Cosmos 3 Nano world model (L40S GPU)
-      dreamzero/            # DreamZero robot policy model (L40S GPU)
+      dreamzero/            # On-demand robot policy
   overlays/
-    dev/                    # No GPU models — CI and local testing
-    dev-gpu/                # Optional GPU models (commented out by default)
-    demo/                   # Full demo profile with GPU models enabled
+    dev/                    # MockLM and Qwen2.5 CPU
+    dev-gpu/                # MockLM, Cosmos3-Nano, and Qwen2.5 GPU
+    demo/                   # Same MaaS models as dev-gpu, with demo infrastructure
+    qwen3-omni-validation/  # Extends dev-gpu; no default Argo CD application
 
 argocd/
   application-{dev,dev-gpu,demo}.yaml # ArgoCD Application CRs
@@ -37,7 +39,7 @@ argocd/
 
 ## Deployment Model
 
-- **GitOps via ArgoCD**: push to `main` → ArgoCD detects drift but requires **manual sync** (no auto-sync policy); trigger via ArgoCD UI or `oc patch`
+- **GitOps via Argo CD**: the applications enable automated sync, pruning, and self-healing. Check what a sync would prune when removing resources from an overlay.
 - **Kustomize overlays**: overlays select which models from `base/models/` to include
 - **Currently active**: `physical-ai-platform-dev-gpu` ArgoCD app tracking `platform/overlays/dev-gpu`
 - **Cluster**: shared ROSA cluster (`api.emerg.pcbk.p1.openshiftapps.com:6443`)
@@ -45,14 +47,16 @@ argocd/
 
 ## How to Add a Model to the Catalog
 
-See [docs/adding-models.md](docs/adding-models.md) for the two patterns (KServe InferenceService for GPU models, MaaS ExternalModel for external endpoints) and the file structure to follow.
+For catalog entries, deployment bundles, and MaaS registrations, follow [docs/adding-models.md](docs/adding-models.md).
 
 ## Conventions
 
 - **Manifests are plain Kustomize YAML** — no Helm charts, no templating beyond Kustomize
 - **Models are swappable** — don't over-engineer model definitions; the platform layer matters, not specific models
 - **Prefer vLLM-Omni** as serving runtime where it supports the model type; fall back to the simplest working runtime otherwise
-- **Scale-to-zero**: InferenceServices should use `minReplicas: 0` where feasible to save GPU resources on the shared cluster
+- **Shared MaaS models**: use `minReplicas: 0` with the KEDA HTTP interceptor on the MaaS request path. Keep MockLM warm.
+- **Robot policies**: deploy one replica on demand; keep predictors, KEDA scalers, and MaaS registrations out of the default overlays.
+- **Checkpoint delivery**: use a pinned KServe `storageUri` for complete artifacts rather than adding download Jobs or checkpoint PVCs.
 - **GPU node affinity**: GPU models use `nodeSelector` to target specific GPU types (e.g., `nvidia.com/gpu.product: NVIDIA-L40S`)
 
 ## Prerequisites
@@ -88,7 +92,7 @@ Run `make validate` before committing to catch YAML and Kustomize errors locally
 ```bash
 make validate        # all checks: lint + kustomize-build + kubeconform
 make lint            # yamllint only
-make kustomize-build # build all overlays (dev, dev-gpu, demo)
+make kustomize-build # build all overlays, including qwen3-omni-validation
 make kubeconform     # schema-validate rendered manifests against K8s + CRD schemas
 ```
 
