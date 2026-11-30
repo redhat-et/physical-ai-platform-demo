@@ -21,20 +21,27 @@ an Argo CD sync alone does not verify that RHOAI loaded the source.
 
 Each model lives in its own directory under `platform/base/models/<model-name>/` with a `kustomization.yaml` listing its resources.
 
-**Two patterns exist:**
+For a locally served model, use one of these deployment patterns:
 
-## Pattern A: KServe InferenceService (GPU models)
+## Pattern A: GitOps-managed MaaS models
 
-See `cosmos3-nano/` and `dreamzero/` for examples. Both select the shared vLLM-Omni runtime under [`platform/base/model-serving/`](../platform/base/model-serving/). Each overlay includes the runtime definitions it needs.
+See [`qwen25-cpu/`](../platform/base/models/qwen25-cpu/) for the full pattern.
+The overlay selects the model and a shared runtime. The model bundle contains
+an `InferenceService`, an `HTTPScaledObject`, and MaaS registration and access
+resources. Route the `ExternalModel` through the MaaS proxy and have the proxy
+use the KEDA interceptor with the scaler's host. MockLM stays warm and routes
+straight to its predictors.
 
-Required files:
+## Pattern B: On-demand robot policies
 
-- `kustomization.yaml` — lists the model's resources
-- `inferenceservice.yaml` — selects the runtime and defines the model URI, launch arguments, and resource requests
+See [`dreamzero/`](../platform/base/models/dreamzero/) and
+[`pi05/`](../platform/base/models/pi05/). Keep the predictor, scaler, and MaaS
+registration out of the GitOps overlays. Deploy one predictor and wait for it
+to become ready before connecting the WebSocket client. For UI-deployed
+fine-tunes, register the complete serving artifact as a model version and
+deploy it under a new name with a compatible runtime and policy preset.
 
-Reuse a compatible `ServingRuntime` rather than defining one per checkpoint. For
-UI-deployed fine-tunes, register the complete serving artifact as a model
-version and deploy it under a new name. Use a pinned Hugging Face revision
+For both patterns use a pinned Hugging Face revision
 (`hf://`), immutable S3 prefix (`s3://`), or OCI ModelCar by digest (`oci://`).
 Google Cloud Storage (`gs://`) is another supported KServe storage source;
 check credentials and access in the deployment project. The runtime consumes
@@ -42,7 +49,7 @@ the staged files at `/mnt/models` regardless of the source.
 
 All resources deploy into namespace `physical-ai-models`.
 
-## Pattern B: MaaS ExternalModel (external or mock endpoints)
+## MaaS registration for an external model
 
 For models hosted externally or via simple deployments. See `mocklm/` as an example.
 

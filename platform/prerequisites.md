@@ -207,9 +207,8 @@ Run the preflight script to check all prerequisites:
 
 ## Optional: Custom Metrics Autoscaler (KEDA)
 
-Required for GPU model scale-to-zero. Without it, GPU models stay running
-continuously. With it, models like Qwen3-Omni and Cosmos3-Nano scale to zero
-when idle and wake up on demand through MaaS requests.
+Required in `dev`, `dev-gpu`, and `demo` for MaaS models that scale to zero.
+Without the HTTP add-on, those MaaS routes cannot wake their predictors.
 
 ### Install the operator
 
@@ -291,11 +290,13 @@ EOF
 
 ### How it works
 
-GPU models (Qwen3-Omni, Cosmos3-Nano, DreamZero) include an
-`HTTPScaledObject` in their kustomization that tells KEDA to manage
-scaling. The MaaS proxy routes these models through the KEDA HTTP
+Qwen2.5 CPU, Qwen2.5 GPU, and Cosmos3-Nano include an `HTTPScaledObject`.
+The `qwen3-omni-validation` overlay also includes one for Qwen3-Omni.
+The MaaS proxy routes these models through the KEDA HTTP
 interceptor, which buffers requests during cold starts. Models scale to
 zero after 1 hour of no traffic and wake up when a MaaS request arrives.
 
-The first request after scale-to-zero may take several minutes while the
-model loads into GPU memory. Use a long timeout (e.g. `curl -m 900`).
+KServe stages the weights on the chosen node. The first request can also wait
+for new capacity and runtime initialization. Check the client, MaaS gateway,
+and interceptor deadlines when verifying wake-up from zero. MockLM stays
+warm; DreamZero and π0.5 robot policies run only when deployed by hand.
