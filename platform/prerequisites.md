@@ -205,7 +205,7 @@ Run the preflight script to check all prerequisites:
 ./platform/preflight.sh
 ```
 
-## Optional: Custom Metrics Autoscaler (KEDA)
+## Custom Metrics Autoscaler (KEDA)
 
 Required in `dev`, `dev-gpu`, and `demo` for MaaS models that scale to zero.
 Without the HTTP add-on, those MaaS routes cannot wake their predictors.
@@ -215,9 +215,13 @@ Without the HTTP add-on, those MaaS routes cannot wake their predictors.
 Install **Custom Metrics Autoscaler** from the Software Catalog (search
 "Custom Metrics Autoscaler"). It installs into `openshift-keda`.
 
-### Create the KedaController with HTTP Add-on
+### Enable the HTTP add-on
+
+The operator installation creates `KedaController/keda`. Wait for the
+installation to finish and verify the resource exists before patching it:
 
 ```bash
+oc get kedacontroller keda -n openshift-keda &&
 oc patch kedacontroller keda -n openshift-keda --type=merge \
   -p '{"spec":{"httpAddon":{"enabled":true}}}'
 ```

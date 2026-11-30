@@ -14,6 +14,13 @@ Send a real MaaS request from zero predictor replicas and verify it returns
 within the client timeout and the predictor returns to zero after the idle
 window. Repeat on an uncached node. The direct checks below require a warm pod.
 
+An uncached start can outlast the MaaS proxy's 900-second read timeout:
+checkpoint staging happens before stage initialization. The KEDA interceptor
+and client can time out sooner. If the first request times out, wait for the
+predictor to be ready and retry, but record the cold start as failed. Keep the
+model in the validation overlay until the first request succeeds from zero
+within the agreed timeout. A successful warm retry is not a pass.
+
 ## Testing
 
 From inside the cluster, check the model and make a text-only request:
