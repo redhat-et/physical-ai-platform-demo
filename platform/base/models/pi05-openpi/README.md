@@ -1,0 +1,24 @@
+# π0.5 on OpenPI (on demand)
+
+The GitOps overlays do not install `openpi-runtime` or the `pi05`
+InferenceService. If Argo CD still manages either resource from an older
+revision, sync with pruning before applying it by hand.
+
+From the repository root, install the runtime and stage the pinned
+`lerobot/pi05_base` weights and DROID normalization stats. Wait for the Job
+to finish before starting the predictor with the `pi05_droid` policy:
+
+```bash
+model=platform/base/models/pi05-openpi
+oc apply -k platform/base/model-serving/openpi
+oc apply -f "$model/pvc.yaml" -f "$model/triton-cache-pvc.yaml" &&
+  oc apply -f "$model/model-download-job.yaml" &&
+  oc wait -n physical-ai-models --for=condition=Complete job/download-pi05-model --timeout=20m &&
+  oc apply -k "$model"
+```
+
+The Job adds `assets/droid/norm_stats.json` from GCS to the checkpoint PVC.
+The runtime reads the assembled artifact at `/mnt/models`. Use the root
+WebSocket path (`/`) on the `pi05-predictor` Service. Release the GPU with
+`oc delete -k platform/base/models/pi05-openpi`. Keep the Job and PVCs to
+reuse the weights and compilation cache next time.

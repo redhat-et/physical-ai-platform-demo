@@ -3,12 +3,10 @@ kind: Kustomization
 
 resources:
   - ../../base
-  - ../../base/model-serving/openpi/
-  - ../../base/model-serving/lerobot/
   - ../../base/models/dreamzero/
   - ../../base/models/cosmos3-nano/
   - ../../base/models/qwen25-gpu/
-  - ../../base/pi05/
+  - ../../base/models/pi05/
   - ../../base/simulator/
   - ../../base/agent/
   - ../../base/model-serving/vllm-cpu/

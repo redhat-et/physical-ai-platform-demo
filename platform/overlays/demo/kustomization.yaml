@@ -3,12 +3,10 @@ kind: Kustomization
 
 resources:
   - ../../base
-  - ../../base/model-serving/openpi/
-  - ../../base/model-serving/lerobot/
   - ../../base/simulator/
   - ../../base/models/dreamzero/
   - ../../base/models/cosmos3-nano/
-  - ../../base/pi05/
+  - ../../base/models/pi05/
 
 patches:
   - path: playground-ros2-config.yaml
