@@ -28,13 +28,13 @@ data:
       state_msg_type: "Float32MultiArray"
 
     policy:
-      type: "openpi"
-      default_model: "dreamzero-v1"
+      # Real policy predictors are deployed separately.
+      type: "mock"
+      default_model: "mock-v1"
       models:
-        dreamzero-v1:
-          name: "DreamZero"
-          # yamllint disable-next-line rule:line-length
-          endpoint: "ws://dreamzero-predictor.physical-ai-models.svc.cluster.local/v1/realtime/robot/openpi"
+        mock-v1:
+          name: "Mock"
+          endpoint: ""
           action_horizon: 4
 
       embodiment:

@@ -13,14 +13,15 @@ lint:
 
 ## Build all kustomize overlays
 kustomize-build:
-	@for overlay in $(OVERLAYS); do \
+	@set -e; for overlay in $(OVERLAYS); do \
 		echo "=== kustomize build: $$overlay ==="; \
 		$(KUSTOMIZE_BUILD) platform/overlays/$$overlay > /dev/null; \
 	done
 
 ## Validate manifests against Kubernetes schemas
+kubeconform: SHELL := /bin/bash
 kubeconform:
-	@for overlay in $(OVERLAYS); do \
+	@set -eo pipefail; for overlay in $(OVERLAYS); do \
 		echo "=== kubeconform: $$overlay ==="; \
 		$(KUSTOMIZE_BUILD) platform/overlays/$$overlay | kubeconform \
 			-strict -summary -verbose \

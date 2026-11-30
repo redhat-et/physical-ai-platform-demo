@@ -35,35 +35,44 @@ The InferenceService uses:
 
 ## Testing
 
-### Prerequisites
+With the predictor ready, forward the KServe Service's `http` port:
 
-1. **Install dependencies:**
 ```bash
-pip install opencv-python openpi-client
+oc port-forward -n physical-ai-models svc/dreamzero-predictor 8000:http
 ```
 
-2. **Download test assets:**
-```bash
-hf download YangshenDeng/vllm-omni-dreamzero-assets --repo-type dataset --local-dir ~/dreamzero-test/assets/
-```
+In a second terminal, get the client from the matching vLLM-Omni release
+and download its test assets:
 
-### Run Tests
-
-1. **Port forward to the service:**
 ```bash
-oc port-forward -n physical-ai-models svc/dreamzero-predictor 8000:8080
-```
-
-2. **Run OpenPI client:**
-```bash
+git clone --depth 1 --branch v0.34.0 https://github.com/vllm-project/vllm-omni.git ~/dreamzero-test
 cd ~/dreamzero-test
-python dreamzero_client.py --host 127.0.0.1 --port 8000 --video-dir assets/
+uvx --from huggingface-hub hf download YangshenDeng/vllm-omni-dreamzero-assets \
+  --repo-type dataset --local-dir assets/
+uv run --no-project --python 3.11 --with openpi-client --with opencv-python \
+  --with websockets --with typing-extensions \
+  python examples/online_serving/dreamzero/openpi_client.py \
+  --host 127.0.0.1 --port 8000 --video-dir assets/
+```
+
+## Connect the Robotics Playground
+
+The GPU overlays use a mock policy with the ROS 2 simulator, so the playground
+does not depend on DreamZero at startup. To use DreamZero, deploy it first and
+wait for the smoke test above to pass. Then set `policy.type` to `openpi`,
+`policy.default_model` to `dreamzero-v1`, and add `policy.models.dreamzero-v1`
+with the following settings in your playground configuration:
+
+```yaml
+name: DreamZero
+endpoint: ws://dreamzero-predictor.physical-ai-models.svc.cluster.local/v1/realtime/robot/openpi
+action_horizon: 4
 ```
 
 ## API Endpoint
 
 Once deployed, the model is available at:
-- **Internal:** `http://dreamzero-predictor.physical-ai-models.svc.cluster.local:8080`
+- **Internal:** `http://dreamzero-predictor.physical-ai-models.svc.cluster.local`
 - **External (via port-forward):** `http://localhost:8000`
 
 ### API Routes
