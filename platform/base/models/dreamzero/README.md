@@ -7,16 +7,18 @@ DreamZero is a vision-language-action model for robotics tasks from GEAR-Dreams.
 - **Model:** GEAR-Dreams/DreamZero-DROID
 - **Type:** Multimodal diffusion model for robot control
 - **Size:** 39GB (10 model shards)
-- **GPU:** 1x NVIDIA GPU with 48GB+ VRAM required
+- **GPU:** the upstream preset uses one GPU; this repository's manifest requests two
 - **Framework:** vLLM Omni
 
 ## Deployment
 
-DreamZero is on-demand only. After any old GitOps deployment has been pruned,
-install the shared runtime if needed, apply the model, and wait for readiness:
+DreamZero is on-demand only. The GPU overlays install the shared runtime.
+If it is absent, ask a cluster administrator to apply
+`platform/base/model-serving/vllm-omni/`, which also updates the generic
+dashboard template in `redhat-ods-applications`. After any old GitOps predictor
+has been pruned, apply the model and wait for readiness:
 
 ```bash
-oc apply -k platform/base/model-serving/vllm-omni
 oc apply -k platform/base/models/dreamzero
 oc wait -n physical-ai-models --for=condition=Ready isvc/dreamzero --timeout=30m
 ```
@@ -27,7 +29,7 @@ before using it from a robot. Release both GPUs with
 
 The InferenceService uses:
 - **Runtime:** vllm-omni-runtime
-- **GPU:** 2 GPUs in the demo deployment
+- **GPU:** 2 GPUs with tensor parallelism
 - **Memory:** 32-64 GiB
 - **Storage:** KServe stages the pinned checkpoint in each new pod
 

@@ -8,9 +8,9 @@ physical AI, focusing on video analytics and robotics use cases.
 > changes.
 
 Deploys the RHOAI Models-as-a-Service (MaaS) stack with Red Hat
-Connectivity Link, providing a model catalog where users request an
-endpoint and KServe handles scale-to-zero / scale-from-zero on demand.
-Models are served through vLLM-Omni or partner runtimes.
+Connectivity Link. KServe stages checkpoints and runs predictors; KEDA
+wakes selected MaaS models from zero replicas. MockLM stays warm, and
+operators deploy robot policies on demand outside MaaS.
 
 ## Quickstart
 
@@ -36,22 +36,21 @@ oc apply -f argocd/permissions.yaml
 ### Manual
 
 ```bash
-oc apply -k platform/overlays/dev        # no GPU, mock models
-oc apply -k platform/overlays/dev-gpu    # with GPU, real model serving
-oc apply -k platform/overlays/demo       # full demo environment
+oc apply -k platform/overlays/dev        # no GPU: MockLM and Qwen2.5 CPU
+oc apply -k platform/overlays/dev-gpu    # GPU development
+oc apply -k platform/overlays/demo       # demo environment
 ```
 
 ## Environment Profiles
 
-| Profile   | GPU | Models                         | Use Case                    |
-|-----------|-----|--------------------------------|-----------------------------|
-| dev       | No  | Mock servers / external proxy  | Development, CI, testing    |
-| dev-gpu   | Yes | Real model serving (vLLM)      | Development with inference  |
-| demo      | Yes | Full model set                 | Demonstrations, workshops   |
+| Profile | GPU | Models | Use case |
+| --- | --- | --- | --- |
+| `dev` | No | MockLM, Qwen2.5 CPU | Development and testing |
+| `dev-gpu` | Yes | MockLM, Cosmos3-Nano, Qwen2.5 GPU | GPU development |
+| `demo` | Yes | MockLM, Cosmos3-Nano, Qwen2.5 GPU | Demonstrations and workshops |
 
-The architecture is identical across profiles. The difference is what model
-backends are registered (mock vs. real) and resource allocation. Any cluster
-meeting the prerequisites can run any profile.
+The `qwen3-omni-validation` overlay extends `dev-gpu` for cold-start testing;
+Qwen3-Omni is not in the default GPU overlays. Deploy robot policies separately.
 
 ## Repository Layout
 
@@ -64,7 +63,8 @@ physical-ai-platform-demo/
 │   │   ├── namespace.yaml     # physical-ai, physical-ai-models, models-as-a-service
 │   │   ├── dsc-patch.yaml     # DataScienceCluster (enables KServe + MaaS)
 │   │   ├── maas/              # MaaS gateway, tenant, PostgreSQL
-│   │   └── models/            # model catalog (each model = subdirectory)
+│   │   ├── model-serving/     # shared runtimes and deploy presets
+│   │   └── models/            # model deployment bundles
 │   │       ├── mocklm/        # mock LM (OpenAI-compatible, no GPU)
 │   │       ├── cosmos3-nano/  # NVIDIA Cosmos 3 Nano world model
 │   │       ├── dreamzero/     # DreamZero robot policy model
@@ -72,7 +72,8 @@ physical-ai-platform-demo/
 │   └── overlays/              # per-environment overlays
 │       ├── dev/               # minimal, no GPU
 │       ├── dev-gpu/           # GPU-enabled development
-│       └── demo/              # full demo with all models
+│       ├── demo/              # demo environment
+│       └── qwen3-omni-validation/ # opt-in cold-start validation
 ├── argocd/                    # ArgoCD Application CRs and RBAC
 ├── hack/                      # operational scripts (e.g. scale-up-model.sh)
 ├── docs/                      # guides (e.g. adding-models.md)

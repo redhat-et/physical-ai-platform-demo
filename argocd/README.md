@@ -21,7 +21,7 @@ That's it! ArgoCD syncs from GitHub and deploys the platform.
 
 - **OpenShift cluster** with OpenShift GitOps operator installed
 - **Cluster admin access** to create RoleBindings
-- **GPU nodes** (for dev-gpu profile)
+- **GPU nodes** for the `dev-gpu` and `demo` profiles
 
 ## Applications
 
@@ -29,11 +29,13 @@ Choose one based on your environment:
 
 | Application | Profile | GPU | Use Case |
 |-------------|---------|-----|----------|
-| `application-dev.yaml` | Standard Dev | No | Testing without GPU |
-| `application-dev-gpu.yaml` | GPU Dev | Yes | GPU workloads like DreamZero |
-| `application-demo.yaml` | Full Demo | Yes | Production-like demo |
+| `application-dev.yaml` | Standard Dev | No | MockLM and Qwen2.5 CPU |
+| `application-dev-gpu.yaml` | GPU Dev | Yes | MockLM, Cosmos3-Nano, and Qwen2.5 GPU |
+| `application-demo.yaml` | Demo | Yes | MockLM, Cosmos3-Nano, and Qwen2.5 GPU |
 
-All applications deploy from `platform/overlays/<profile>` which currently reference the same base.
+The applications use automated sync with pruning and self-healing. DreamZero
+and the π0.5 robot policies are outside these overlays; deploy them on demand.
+The `qwen3-omni-validation` overlay has no default Argo CD application.
 
 ## Access ArgoCD UI
 

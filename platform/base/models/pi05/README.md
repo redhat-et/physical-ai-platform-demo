@@ -1,10 +1,13 @@
 # π0.5 on vLLM-Omni (on demand)
 
-The GitOps overlays install the shared Omni runtime and presets, not a π0.5
-predictor. After any earlier GitOps predictor has been pruned, deploy LIBERO:
+The GPU overlays install the shared Omni runtime and presets, not a π0.5
+predictor. If the runtime is absent, ask a cluster administrator to apply
+`platform/base/model-serving/vllm-omni/` first. That bundle also updates the
+generic dashboard template in `redhat-ods-applications`.
+
+After any earlier GitOps predictor has been pruned, deploy LIBERO:
 
 ```bash
-oc apply -k platform/base/model-serving/vllm-omni
 oc apply -k platform/base/models/pi05
 oc wait -n physical-ai-models --for=condition=Ready isvc/pi05-libero --timeout=20m
 ```
