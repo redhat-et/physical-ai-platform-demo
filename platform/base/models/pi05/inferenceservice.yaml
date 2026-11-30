@@ -1,4 +1,4 @@
-# The GPU overlays select LIBERO as the baseline π0.5 profile.
+# Install on demand with the shared Omni runtime and presets.
 apiVersion: serving.kserve.io/v1beta1
 kind: InferenceService
 metadata:
@@ -33,11 +33,10 @@ spec:
       runtime: vllm-omni-runtime
       storageUri: hf://lerobot/pi05_libero_base:5fcf06fc42b6717e22ab885fd381a096574b12c7
       args:
+      - --deploy-config=/etc/vllm-omni/deploy.d/pi05-libero.yaml
       - --enforce-eager
       - --disable-log-stats
       env:
-      - name: PI05_PROFILE
-        value: libero
       - name: HF_TOKEN
         valueFrom:
           secretKeyRef:

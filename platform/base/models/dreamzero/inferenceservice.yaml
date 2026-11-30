@@ -15,7 +15,8 @@ metadata:
     physical-ai.io/output-kind: unsupported
 spec:
   predictor:
-    minReplicas: 0
+    minReplicas: 1
+    maxReplicas: 1
     deploymentStrategy:
       type: Recreate
     nodeSelector:
@@ -34,7 +35,7 @@ spec:
       modelFormat:
         name: pytorch
       runtime: vllm-omni-runtime
-      storageUri: pvc://dreamzero-model-cache
+      storageUri: hf://GEAR-Dreams/DreamZero-DROID:96ad344138c66e82536422432ad742f015784942
       args:
       - --deploy-config=/app/vllm-omni/vllm_omni/deploy/dreamzero.yaml
       - --enforce-eager

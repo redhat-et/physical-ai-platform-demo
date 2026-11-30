@@ -27,22 +27,54 @@ spec:
       unset HF_HUB_OFFLINE
 
       model_dir=/mnt/models
-      if [ -n "${PI05_PROFILE:-}" ]; then
-        for arg in "$@"; do
-          case "$arg" in
-            --deploy-config|--deploy-config=*)
-              echo 'PI05_PROFILE generates its own deploy config; remove --deploy-config.' >&2
-              exit 2 ;;
-          esac
-        done
-        staged_dir=$(mktemp -d /tmp/omni-model.XXXXXX)
-        python3 /etc/pi05-profiles/prepare_pi05.py "$model_dir" "$staged_dir"
-        set -- "--deploy-config=$staged_dir/omni-deploy.yaml" "$@"
-        model_dir=$staged_dir
+      deploy_config=
+      extra_args=()
+      while (( $# )); do
+        case "$1" in
+          --deploy-config|--deploy-config=*)
+            if [[ -n "$deploy_config" ]]; then
+              echo 'Specify --deploy-config only once.' >&2
+              exit 2
+            fi
+            if [[ "$1" == --deploy-config ]]; then
+              shift
+              deploy_config=${1:-}
+            else
+              deploy_config=${1#*=}
+            fi
+            if [[ -z "$deploy_config" || "$deploy_config" == --* ]]; then
+              echo '--deploy-config requires a file path.' >&2
+              exit 2
+            fi
+            ;;
+          *) extra_args+=("$1") ;;
+        esac
+        shift
+      done
+
+      # The legacy dashboard template sets this default until it is retired.
+      deploy_config=${deploy_config:-${VLLM_OMNI_DEFAULT_DEPLOY_CONFIG:-}}
+      if [[ -n "$deploy_config" && ! -f "$deploy_config" ]]; then
+        echo "Deploy config not found: $deploy_config" >&2
+        exit 2
+      fi
+      case "$deploy_config" in
+        /etc/vllm-omni/deploy.d/pi05-libero.yaml)
+          staged_dir=$(mktemp -d /tmp/omni-model.XXXXXX)
+          python3 /etc/vllm-omni/preparation/prepare_pi05.py "$model_dir" "$deploy_config" --stage "$staged_dir"
+          deploy_config=$staged_dir/omni-deploy.yaml
+          model_dir=$staged_dir
+          ;;
+        /etc/vllm-omni/deploy.d/pi05-droid.yaml)
+          python3 /etc/vllm-omni/preparation/prepare_pi05.py "$model_dir" "$deploy_config"
+          ;;
+      esac
+      if [[ -n "$deploy_config" ]]; then
+        extra_args+=("--deploy-config=$deploy_config")
       fi
 
       exec vllm serve "$model_dir" --omni --host=0.0.0.0 --port=8080 \
-        --served-model-name={{.Name}} "$@"
+        --served-model-name={{.Name}} "${extra_args[@]}"
     # bash -c uses the first argument after the script as $0, not part of $@.
     - vllm-omni
     env:
@@ -52,15 +84,34 @@ spec:
       value: /tmp/hf_home
     - name: TORCHINDUCTOR_CACHE_DIR
       value: /tmp/torch_cache
+    - name: HF_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: huggingface-token
+          key: HF_TOKEN
+          optional: true
     volumeMounts:
-    - name: pi05-profiles
-      mountPath: /etc/pi05-profiles
+    - name: deploy-configs
+      mountPath: /etc/vllm-omni/deploy.d
       readOnly: true
+    - name: checkpoint-preparation
+      mountPath: /etc/vllm-omni/preparation
+      readOnly: true
+    - name: dshm
+      mountPath: /dev/shm
   volumes:
-  - name: pi05-profiles
+  - name: deploy-configs
     configMap:
-      name: pi05-omni-profiles
+      name: vllm-omni-deploy-configs
       optional: true
+  - name: checkpoint-preparation
+    configMap:
+      name: vllm-omni-checkpoint-preparation
+      optional: true
+  - name: dshm
+    emptyDir:
+      medium: Memory
+      sizeLimit: 8Gi
   supportedModelFormats:
   - name: pytorch
     version: "2"

@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+configMapGenerator:
+  - name: vllm-omni-deploy-configs
+    namespace: physical-ai-models
+    files:
+      - pi05-libero.yaml
+      - pi05-droid.yaml
+  - name: vllm-omni-checkpoint-preparation
+    namespace: physical-ai-models
+    files:
+      - prepare_pi05.py
+
+# RHOAI instantiates the template in the selected project; use stable names.
+generatorOptions:
+  disableNameSuffixHash: true

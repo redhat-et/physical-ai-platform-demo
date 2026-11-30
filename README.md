@@ -172,16 +172,16 @@ CI runs `make validate` on every PR that touches `platform/`.
 
 ### Scaling Models
 
-Some shared endpoints use KEDA scale-to-zero. To bring DreamZero up from zero:
+MaaS requests wake shared models through KEDA. To prewarm Qwen2.5 GPU:
 
 ```bash
-./hack/scale-up-model.sh dreamzero     # scale up DreamZero
+./hack/scale-up-model.sh qwen25-gpu
 ```
 
-The script triggers the KEDA interceptor proxy and monitors the pod
-until it is ready. Those endpoints scale back to zero after 1 hour of inactivity.
-The [π0.5 LIBERO baseline](platform/base/models/pi05/) keeps one L4 replica;
-OpenPI and LeRobot π0.5 are on-demand alternatives.
+The script triggers the KEDA interceptor and waits for the predictor. Scaled
+models idle back to zero after an hour; MockLM stays warm. Deploy
+[DreamZero](platform/base/models/dreamzero/) and the [π0.5 policies](platform/base/models/pi05/)
+manually, and delete the predictor when the run ends.
 
 ### Updating the Platform Agent's System Prompt
 
