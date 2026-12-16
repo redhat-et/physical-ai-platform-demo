@@ -8,12 +8,10 @@ resources:
   - ../../base/model-serving/lerobot/
   - ../../base/model-serving/openpi/
   - ../../base/model-serving/vllm-omni/
-  - ../../base/simulator/
   - ../../base/agent/
   - ../../base/model-serving/vllm-cpu/
   - ../../base/model-serving/vllm-cuda/
 
 patches:
   - path: playground-ros2-config.yaml
-  - path: simulator-fork-env.yaml
   - path: cyclonedds-rmw.yaml
