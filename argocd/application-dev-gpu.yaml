@@ -43,17 +43,18 @@ spec:
       kind: DataScienceCluster
       jsonPointers:
         - /status
-        # The RHOAI operator owns these spec fields; git declares only the
-        # components we manage. modelsAsService is a deprecated tombstone the
-        # operator's mutating webhook re-pins on every write (it cannot be
-        # removed), and any Argo CD patch touching it is rejected with
-        # "cannot re-enable once Removed" — blocking every full sync.
-        - /spec/components/kserve/modelsAsService
-        - /spec/components/kserve/nim
-        - /spec/components/kserve/wva
-        - /spec/components/modelregistry/registriesNamespace
-        - /spec/components/sparkoperator
-        - /spec/components/trainer
+        # The RHOAI operator owns these spec fields; the DSC manifest in git
+        # declares the components we manage, including their Removed states.
+        # Subcomponents left at operator defaults (aiGrid, batchGateway,
+        # maasPortal, kueue, ray, databaseservice) and operator-populated leaf
+        # fields (trustyai eval settings, the workbench namespace) must not
+        # produce sync drift.
+        - /spec/components/aigateway/aiGrid
+        - /spec/components/aigateway/batchGateway
+        - /spec/components/dashboard/maasPortal
+        - /spec/components/kueue
+        - /spec/components/ray
+        - /spec/components/databaseservice
         - /spec/components/trustyai/eval
         - /spec/components/trustyai/mcpGuardrailsMode
         - /spec/components/workbenches/workbenchNamespace
