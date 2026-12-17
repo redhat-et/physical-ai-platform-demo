@@ -3,7 +3,6 @@ kind: Kustomization
 
 resources:
   - gateway.yaml
-  - tenant.yaml
   - postgresql.yaml
   - maas-proxy.yaml
   - envoy-proxy-tls.yaml

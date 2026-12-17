@@ -1,4 +1,4 @@
-apiVersion: datasciencecluster.opendatahub.io/v2
+apiVersion: datasciencecluster.opendatahub.io/v3
 kind: DataScienceCluster
 metadata:
   name: default-dsc
@@ -15,33 +15,53 @@ metadata:
     # covers this window in practice; if a first sync still exhausts its
     # retries, re-trigger the sync once the CRDs are registered:
     #   oc get crd | grep maas.opendatahub.io
+    #
+    # DSC v3 (RHOAI 3.6): modelregistry became aiHub, feastoperator became
+    # data.featureStore/data.dataRegistry, dashboard nests under
+    # dashboard.standard, and trainingoperator/llamastackoperator were removed
+    # from the schema (an admission webhook rejects setting them to Managed).
+    # The fields below mirror the operator-managed state; operator-owned leaf
+    # fields are covered by ignoreDifferences in argocd/application-dev-gpu.yaml.
     argocd.argoproj.io/sync-wave: "-1"
 spec:
   components:
-    kserve:
-      managementState: Managed
-      rawDeploymentServiceConfig: Headed
-    modelregistry:
-      managementState: Managed
-    dashboard:
-      managementState: Managed
-    workbenches:
-      managementState: Managed
-    aipipelines:
-      managementState: Managed
-    trustyai:
-      managementState: Managed
-    feastoperator:
-      managementState: Managed
-    mlflowoperator:
-      managementState: Managed
     aigateway:
       managementState: Managed
       modelsAsAService:
         managementState: Managed
-    llamastackoperator:
+    aiHub:
+      instancesNamespace: rhoai-model-registries
       managementState: Managed
+    aipipelines:
+      managementState: Managed
+    dashboard:
+      standard:
+        managementState: Managed
+    data:
+      dataRegistry:
+        managementState: Managed
+      featureStore:
+        managementState: Managed
+    kserve:
+      managementState: Managed
+      modelExpress:
+        managementState: Removed
+      nim:
+        managementState: Managed
+      rawDeploymentServiceConfig: Headed
     mcplifecycleoperator:
       managementState: Managed
-    trainingoperator:
+    mlflowoperator:
       managementState: Managed
+    ogx:
+      managementState: Managed
+    sparkoperator:
+      managementState: Removed
+    trainer:
+      managementState: Removed
+    trustyai:
+      managementState: Managed
+    workbenches:
+      managementState: Managed
+      workbenchesV2:
+        managementState: Removed
